@@ -729,9 +729,9 @@ dependencies = [
 
 [[package]]
 name = "eventsourcingdb"
-version = "4.2.0"
+version = "4.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b8697e53ff2e84d8ef866f3e5187e498929c6acbbfbd1d651526961ee86e119d"
+checksum = "fcb782aebe3578d6a142cc2665053e724b44ada413274fbc1dc307d735cd52d8"
 dependencies = [
  "bytes",
  "chrono",
