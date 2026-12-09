@@ -92,11 +92,12 @@ mod tests;
 /// fails to compile; implement `Schema` by hand instead. The same applies to a
 /// recursive type, whose schema panics on deriving it.
 ///
-/// EventSourcingDB currently reads every number in the data of an event as a
-/// 64-bit float, which holds an integer exactly only if its magnitude is at
-/// most 2^53-1. A larger integer is stored changed, without an error. To keep a
-/// 64-bit integer exact, write it as a string, in a type that describes itself
-/// as a string.
+/// EventSourcingDB up to version 1.2 reads every number in the data of an event
+/// as a 64-bit float, which holds an integer exactly only if its magnitude is
+/// at most 2^53-1. A larger integer is stored changed, without an error.
+/// EventSourcingDB 1.3 keeps numbers exact, but events written before stay as
+/// they are. To keep a 64-bit integer exact with an older database, write it as
+/// a string, in a type that describes itself as a string.
 ///
 /// A type that derives its schema can say more than its fields do with
 /// `#[architecturekit(schema_with = "...")]` on the type, which names a
