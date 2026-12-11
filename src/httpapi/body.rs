@@ -43,8 +43,9 @@ pub fn body_of<T: DeserializeOwned>(parts: &Parts, body: &[u8]) -> Result<T, Htt
 /// Fails with 403 if the request comes from another origin, since without a
 /// body, a request needs no preflight, so a page of another origin could send
 /// it in the name of the user, and with 400 if the body is neither empty nor
-/// `{}`. A request with the method GET, HEAD or OPTIONS is accepted from any
-/// origin.
+/// `{}`. A request with the method GET, HEAD, OPTIONS or QUERY is accepted
+/// from any origin, since a browser sends QUERY from another origin only once
+/// CORS allows it.
 pub fn no_body(parts: &Parts, body: &[u8]) -> Result<(), HttpError> {
     require_same_origin(parts)?;
 
@@ -84,11 +85,19 @@ pub(crate) fn require_json(headers: &HeaderMap) -> Result<(), HttpError> {
 }
 
 /// Refuses a request that a browser sends from another origin: a request with
-/// the method GET, HEAD or OPTIONS passes, one with a `Sec-Fetch-Site` header
-/// passes only for `same-origin` or `none`, and one without passes if it has
-/// no `Origin` header, or one whose host is the host of the request.
+/// the method GET, HEAD, OPTIONS or QUERY passes, one with a `Sec-Fetch-Site`
+/// header passes only for `same-origin` or `none`, and one without passes if
+/// it has no `Origin` header, or one whose host is the host of the request.
 pub(crate) fn require_same_origin(parts: &Parts) -> Result<(), HttpError> {
-    if matches!(parts.method, Method::GET | Method::HEAD | Method::OPTIONS) {
+    // QUERY passes as well, although the rules of Go's
+    // http.CrossOriginProtection refuse it: a browser sends QUERY from another
+    // origin only once CORS allows it, also without a body, since CORS does
+    // not deem it safe, and a form can not send it, so the check would add
+    // nothing for it but keep a browser frontend on another origin from asking
+    // a query without input.
+    if matches!(parts.method, Method::GET | Method::HEAD | Method::OPTIONS)
+        || parts.method.as_str() == "QUERY"
+    {
         return Ok(());
     }
 
