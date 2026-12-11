@@ -74,7 +74,7 @@ where
 /// A request without a body needs no preflight, so a page of another origin
 /// could send it in the name of the user. That is why a route that changes
 /// something without a body takes this extractor, and comes from the same
-/// origin, unless its method is GET, HEAD or OPTIONS.
+/// origin, unless its method is GET, HEAD, OPTIONS or QUERY.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct NoBody;
 
