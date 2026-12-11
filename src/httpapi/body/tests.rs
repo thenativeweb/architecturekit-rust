@@ -180,6 +180,36 @@ fn refuses_a_request_without_a_body_from_another_origin() {
     }
 }
 
+// A browser sends QUERY from another origin only once CORS allows it, also
+// without a body, and a form can not send it, so a query without a body is
+// taken from any origin.
+#[test]
+fn takes_a_query_without_a_body_from_another_origin() {
+    let query = Method::from_bytes(b"QUERY").expect("a method");
+    for (label, headers) in [
+        (
+            "by its Sec-Fetch-Site",
+            vec![("sec-fetch-site", "cross-site")],
+        ),
+        (
+            "by its Sec-Fetch-Site, also from the same site",
+            vec![("sec-fetch-site", "same-site")],
+        ),
+        (
+            "by an Origin that is not the host",
+            vec![
+                ("origin", "https://other.example"),
+                ("host", "library.example"),
+            ],
+        ),
+    ] {
+        assert!(
+            no_body(&parts_with(query.clone(), &headers), b"").is_ok(),
+            "{label}"
+        );
+    }
+}
+
 #[test]
 fn takes_a_request_without_a_body_from_the_same_origin() {
     for (label, method, headers) in [
